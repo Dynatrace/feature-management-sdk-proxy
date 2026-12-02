@@ -47,8 +47,8 @@ logLevel: INFO
 shutdownTimeout: 30s
 # -- Upstream base domain (`CDN_BASE_DOMAIN`). Unset uses the proxy default, `fm.dynatrace.com`.
 cdnBaseDomain: null
-# -- Upstream CDN stage (`CDN_STAGE`): `dev` or `hard` fetches config from `cdn.<cdnStage>.<geo>.<cdnBaseDomain>`.
-# Unset for production (`cdn.<geo>.<cdnBaseDomain>`).
+# -- Upstream stage (`CDN_STAGE`): `dev` or `hard` targets `cdn.<cdnStage>.<geo>.<cdnBaseDomain>` and
+# `metrics.<cdnStage>.<geo>.<cdnBaseDomain>`. Unset for production.
 cdnStage: null
 
 sse:

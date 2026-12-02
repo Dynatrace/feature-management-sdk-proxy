@@ -16,9 +16,10 @@ import (
 type Config struct {
 	Port          int
 	CDNBaseDomain string
-	// CDNStage is the optional release stage prefix for the config CDN host:
-	// "dev" or "hard" yields cdn.<stage>.<geo>.<CDNBaseDomain>; empty (the
-	// default) yields cdn.<geo>.<CDNBaseDomain>. Env: CDN_STAGE.
+	// CDNStage is the optional release stage segment of the upstream CDN and
+	// metrics hosts: "dev" or "hard" yields cdn.<stage>.<geo>.<CDNBaseDomain>
+	// and metrics.<stage>.<geo>.<CDNBaseDomain>; empty (the default) omits the
+	// segment. Env: CDN_STAGE.
 	CDNStage        string
 	LogLevel        slog.Level
 	ShutdownTimeout time.Duration

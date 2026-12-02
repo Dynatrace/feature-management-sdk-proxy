@@ -40,7 +40,7 @@ segment (`<geo>`), `cdnBaseDomain` (default `fm.dynatrace.com`), and the optiona
 | Destination                  | Host                                                              | Used for                                                    |
 |------------------------------|-------------------------------------------------------------------|-------------------------------------------------------------|
 | Config CDN                   | `cdn.[<cdnStage>.]<geo>.<cdnBaseDomain>`                          | Flag config fetches and background revalidation             |
-| Metrics ingest               | `metrics.<geo>.<cdnBaseDomain>`                                   | `POST /v1/metrics` forwarding                               |
+| Metrics ingest               | `metrics.[<cdnStage>.]<geo>.<cdnBaseDomain>`                      | `POST /v1/metrics` forwarding                               |
 | Upstream SSE                 | Host of `eventStreamEndpoint` in the config                       | One change-notification stream per SDK key                  |
 | Snapshot storage (optional)  | Provider endpoint for `snapshot.url`, or its `endpoint=` override | Snapshot reads and writes                                   |
 | OTLP collector (optional)    | `otel.endpoint`                                                   | Metrics, traces, and logs export (often in-cluster on 4318) |
@@ -197,7 +197,7 @@ Plain values render unchanged, and templated values render as strings, so keep n
 |-----|------|---------|-------------|
 | affinity | object | `{}` | Affinity rules. |
 | cdnBaseDomain | string | `nil` | Upstream base domain (`CDN_BASE_DOMAIN`). Unset uses the proxy default, `fm.dynatrace.com`. |
-| cdnStage | string | `nil` | Upstream CDN stage (`CDN_STAGE`): `dev` or `hard` fetches config from `cdn.<cdnStage>.<geo>.<cdnBaseDomain>`. Unset for production (`cdn.<geo>.<cdnBaseDomain>`). |
+| cdnStage | string | `nil` | Upstream stage (`CDN_STAGE`): `dev` or `hard` targets `cdn.<cdnStage>.<geo>.<cdnBaseDomain>` and `metrics.<cdnStage>.<geo>.<cdnBaseDomain>`. Unset for production. |
 | commonLabels | object | `{}` | Labels added to every resource the chart renders. |
 | containerPort | int | `8080` | Port the proxy listens on (`PORT`). |
 | deploymentAnnotations | object | `{}` | Deployment annotations. |

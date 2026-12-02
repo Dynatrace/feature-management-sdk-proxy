@@ -45,12 +45,13 @@ var hopByHopHeaders = map[string]bool{
 }
 
 // Handler transparently proxies POST /v1/metrics to the upstream metrics
-// ingest service. The upstream host is derived from the SDK key geo segment:
-// metrics.<geo>.<metricsBaseDomain>. The request body and Bearer token are
-// forwarded unchanged; the upstream response status and body are passed back
-// to the caller verbatim.
+// ingest service. The upstream host is derived from the SDK key geo segment
+// and the optional stage: metrics.[<stage>.]<geo>.<metricsBaseDomain>. The
+// request body and Bearer token are forwarded unchanged; the upstream response
+// status and body are passed back to the caller verbatim.
 type Handler struct {
 	metricsBaseDomain string
+	stage             string // optional host segment before the geo, e.g. "dev"
 	client            *http.Client
 	inst              *metrics.Instruments
 	logger            *slog.Logger
@@ -75,6 +76,15 @@ func New(metricsBaseDomain string, client *http.Client, inst *metrics.Instrument
 		tracer:            t,
 		maxRequestBytes:   defaultMaxRequestBytes,
 	}, nil
+}
+
+// SetCDNStage sets the optional release stage segment of the metrics host:
+// metrics.<stage>.<geo>.<metricsBaseDomain> instead of metrics.<geo>.<metricsBaseDomain>.
+// An empty stage (the default) omits the segment. The value is embedded in
+// the upstream hostname and must already be validated (config.FromEnv accepts
+// only "dev" or "hard"). Must be called before the handler serves requests.
+func (h *Handler) SetCDNStage(stage string) {
+	h.stage = stage
 }
 
 // SetMaxRequestBytes caps the inbound request body size. Bodies exceeding the
@@ -149,7 +159,12 @@ func (h *Handler) Handle(c *gin.Context) {
 		return
 	}
 
-	target := fmt.Sprintf("https://metrics.%s.%s/v1/metrics", key.Geo(), h.metricsBaseDomain)
+	host := "metrics."
+	if h.stage != "" {
+		host += h.stage + "."
+	}
+	host += key.Geo() + "." + h.metricsBaseDomain
+	target := "https://" + host + "/v1/metrics"
 
 	upstreamReq, err := http.NewRequestWithContext(ctx, http.MethodPost, target, bytes.NewReader(body))
 	if err != nil {

@@ -326,11 +326,13 @@ func TestHandle_GeoDerivation(t *testing.T) {
 	cases := []struct {
 		name    string
 		sdkKey  string
-		wantGeo string
+		stage   string
+		wantSub string // host between "metrics." and the base domain
 	}{
-		{"us", testSDKKeyUS, "us"},
-		{"eu", testSDKKeyEU, "eu"},
-		{"ap", testSDKKeyAP, "ap"},
+		{"us", testSDKKeyUS, "", "us"},
+		{"eu", testSDKKeyEU, "", "eu"},
+		{"ap", testSDKKeyAP, "", "ap"},
+		{"hard us", testSDKKeyUS, "hard", "hard.us"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -342,7 +344,7 @@ func TestHandle_GeoDerivation(t *testing.T) {
 			addr := upstream.Listener.Addr().String()
 			client := &http.Client{
 				Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
-					wantHost := "metrics." + tc.wantGeo + "." + testBaseDomain
+					wantHost := "metrics." + tc.wantSub + "." + testBaseDomain
 					if r.URL.Host != wantHost {
 						t.Errorf("upstream URL host = %q, want %q", r.URL.Host, wantHost)
 					}
@@ -357,6 +359,7 @@ func TestHandle_GeoDerivation(t *testing.T) {
 			if err != nil {
 				t.Fatalf("New: %v", err)
 			}
+			h.SetCDNStage(tc.stage)
 
 			rec := httptest.NewRecorder()
 			req := httptest.NewRequest(http.MethodPost, "/v1/metrics", strings.NewReader(`{}`))

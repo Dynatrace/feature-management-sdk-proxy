@@ -22,10 +22,11 @@ This value also drives the upstream metrics ingest host for the `POST /v1/metric
 
 ```
 https://metrics.{region}.{CDN_BASE_DOMAIN}/v1/metrics
+https://metrics.{CDN_STAGE}.{region}.{CDN_BASE_DOMAIN}/v1/metrics   # when CDN_STAGE is set
 ```
 
-No separate env var is needed for the metrics endpoint: both CDN and metrics URLs share the same base domain and the
-same geo segment from the SDK key. `CDN_STAGE` applies to the config CDN host only.
+No separate env var is needed for the metrics endpoint: both CDN and metrics URLs share the same base domain, the
+same geo segment from the SDK key, and the same optional stage.
 
 Valid value: letters, digits, dots, and hyphens only (no scheme (`https://`), no path, no port).
 
@@ -41,19 +42,21 @@ CDN_BASE_DOMAIN=cdn.example.com
 
 **Optional.** Default: unset. Valid values: `dev`, `hard` (case-insensitive).
 
-The Dynatrace release stage of the upstream config CDN. When set, the proxy inserts it as an extra host segment ahead
-of the SDK key's region:
+The Dynatrace release stage of the upstream services. When set, the proxy inserts it as an extra host segment ahead
+of the SDK key's region, for both the config CDN and the metrics ingest host:
 
 ```
 https://cdn.{CDN_STAGE}.{region}.{CDN_BASE_DOMAIN}/server/{sdk_key}.json
+https://metrics.{CDN_STAGE}.{region}.{CDN_BASE_DOMAIN}/v1/metrics
 ```
 
-Leave it unset for production, which uses `https://cdn.{region}.{CDN_BASE_DOMAIN}`. Any other value is rejected at
-startup. This is the deployment stage of the CDN, not a Feature Management project stage.
+Leave it unset for production, which uses `https://cdn.{region}.{CDN_BASE_DOMAIN}` and
+`https://metrics.{region}.{CDN_BASE_DOMAIN}`. Any other value is rejected at startup. This is the deployment stage of
+the upstream services, not a Feature Management project stage.
 
 ```bash
 CDN_BASE_DOMAIN=fm.dynatracelabs.com
-CDN_STAGE=hard   # fetches from https://cdn.hard.{region}.fm.dynatracelabs.com
+CDN_STAGE=hard   # cdn.hard.{region}.fm.dynatracelabs.com and metrics.hard.{region}.fm.dynatracelabs.com
 ```
 
 ---

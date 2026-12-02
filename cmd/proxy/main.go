@@ -304,6 +304,7 @@ func run() error {
 	if err != nil {
 		return fmt.Errorf("evalmetrics: %w", err)
 	}
+	evalMetricsHandler.SetCDNStage(cfg.CDNStage)
 	evalMetricsHandler.SetMaxRequestBytes(cfg.MaxBodyBytes)
 
 	// Pass the eventsource.Server and Manager to the handler. When SSE is disabled,
