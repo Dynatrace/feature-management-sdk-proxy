@@ -12,6 +12,9 @@ data:
   {{- with tpl (.Values.cdnBaseDomain | default "") $ }}
   CDN_BASE_DOMAIN: {{ . | quote }}
   {{- end }}
+  {{- with tpl (.Values.cdnStage | default "") $ }}
+  CDN_STAGE: {{ . | quote }}
+  {{- end }}
   {{- with .Values.sse }}
   {{- if not .enabled }}
   SSE_DISABLED: "true"

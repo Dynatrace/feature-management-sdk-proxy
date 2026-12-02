@@ -55,6 +55,22 @@ func TestFromEnv_CDNBaseDomain_DefaultUsedWhenUnset(t *testing.T) {
 	}
 }
 
+func TestFromEnv_CDNStage(t *testing.T) {
+	t.Setenv("CDN_STAGE", "HARD")
+	cfg, err := FromEnv()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if cfg.CDNStage != "hard" {
+		t.Errorf("CDNStage = %q, want \"hard\"", cfg.CDNStage)
+	}
+
+	t.Setenv("CDN_STAGE", "prod")
+	if _, err := FromEnv(); err == nil {
+		t.Error("CDN_STAGE=prod: expected error, got nil")
+	}
+}
+
 func TestFromEnv_InvalidPort(t *testing.T) {
 	t.Setenv("PORT", "99999")
 

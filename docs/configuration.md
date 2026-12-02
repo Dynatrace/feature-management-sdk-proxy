@@ -11,10 +11,11 @@ The proxy validates all values at startup and exits 1 with a descriptive error i
 **Optional.** Default: `fm.dynatrace.com`.
 
 The bare hostname for the upstream Dynatrace Feature Management CDN. The proxy derives the full upstream URL from the
-SDK key's region segment:
+SDK key's region segment and the optional [`CDN_STAGE`](#cdn_stage):
 
 ```
 https://cdn.{region}.{CDN_BASE_DOMAIN}/server/{sdk_key}.json
+https://cdn.{CDN_STAGE}.{region}.{CDN_BASE_DOMAIN}/server/{sdk_key}.json   # when CDN_STAGE is set
 ```
 
 This value also drives the upstream metrics ingest host for the `POST /v1/metrics` reverse proxy:
@@ -24,7 +25,7 @@ https://metrics.{region}.{CDN_BASE_DOMAIN}/v1/metrics
 ```
 
 No separate env var is needed for the metrics endpoint: both CDN and metrics URLs share the same base domain and the
-same geo segment from the SDK key.
+same geo segment from the SDK key. `CDN_STAGE` applies to the config CDN host only.
 
 Valid value: letters, digits, dots, and hyphens only (no scheme (`https://`), no path, no port).
 
@@ -32,6 +33,27 @@ Override this to target a custom CDN environment.
 
 ```bash
 CDN_BASE_DOMAIN=cdn.example.com
+```
+
+---
+
+### `CDN_STAGE`
+
+**Optional.** Default: unset. Valid values: `dev`, `hard` (case-insensitive).
+
+The Dynatrace release stage of the upstream config CDN. When set, the proxy inserts it as an extra host segment ahead
+of the SDK key's region:
+
+```
+https://cdn.{CDN_STAGE}.{region}.{CDN_BASE_DOMAIN}/server/{sdk_key}.json
+```
+
+Leave it unset for production, which uses `https://cdn.{region}.{CDN_BASE_DOMAIN}`. Any other value is rejected at
+startup. This is the deployment stage of the CDN, not a Feature Management project stage.
+
+```bash
+CDN_BASE_DOMAIN=fm.dynatracelabs.com
+CDN_STAGE=hard   # fetches from https://cdn.hard.{region}.fm.dynatracelabs.com
 ```
 
 ---

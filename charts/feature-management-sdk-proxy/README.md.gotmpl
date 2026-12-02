@@ -35,11 +35,11 @@ DynatraceProviderOptions options = DynatraceProviderOptions.builder()
 ## Required Egress
 
 The proxy makes outbound HTTPS (443) connections only. The upstream hosts are derived from each SDK key's region
-segment (`<geo>`) and `cdnBaseDomain` (default `fm.dynatrace.com`):
+segment (`<geo>`), `cdnBaseDomain` (default `fm.dynatrace.com`), and the optional `cdnStage` (`dev` or `hard`):
 
 | Destination                  | Host                                                              | Used for                                                    |
 |------------------------------|-------------------------------------------------------------------|-------------------------------------------------------------|
-| Config CDN                   | `cdn.<geo>.<cdnBaseDomain>`                                       | Flag config fetches and background revalidation             |
+| Config CDN                   | `cdn.[<cdnStage>.]<geo>.<cdnBaseDomain>`                          | Flag config fetches and background revalidation             |
 | Metrics ingest               | `metrics.<geo>.<cdnBaseDomain>`                                   | `POST /v1/metrics` forwarding                               |
 | Upstream SSE                 | Host of `eventStreamEndpoint` in the config                       | One change-notification stream per SDK key                  |
 | Snapshot storage (optional)  | Provider endpoint for `snapshot.url`, or its `endpoint=` override | Snapshot reads and writes                                   |
@@ -177,7 +177,7 @@ ingress:
 These values go through `tpl`, so a wrapper chart can derive them from its own values or globals instead of setting
 them per environment: `replicaCount`, `image.registry`, `commonLabels`, `deploymentAnnotations`,
 `podAnnotations`, `podLabels`, `serviceAccount.annotations`, `service.annotations`, `ingress.annotations`,
-`cdnBaseDomain`, `otel.*`, `snapshot.url`, `extraEnv`, `extraEnvFrom`, `extraVolumes`, `extraVolumeMounts`,
+`cdnBaseDomain`, `cdnStage`, `otel.*`, `snapshot.url`, `extraEnv`, `extraEnvFrom`, `extraVolumes`, `extraVolumeMounts`,
 `imagePullSecrets`, `priorityClassName`, `nodeSelector`, `tolerations`, `affinity`, `topologySpreadConstraints`, and
 the `networkPolicy` `ingress.from`, `extraIngress`, and `extraEgress` rules.
 

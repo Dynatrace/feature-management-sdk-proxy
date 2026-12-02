@@ -283,6 +283,7 @@ func run() error {
 	if err != nil {
 		return fmt.Errorf("proxy: %w", err)
 	}
+	proxyHandler.SetCDNStage(cfg.CDNStage)
 	proxyHandler.SetMaxResponseBytes(cfg.MaxBodyBytes)
 	proxyHandler.SetRewriteSSEURLs(!cfg.SSEDisabled)
 	proxyHandler.SetEvictor(func(keyID string) {
