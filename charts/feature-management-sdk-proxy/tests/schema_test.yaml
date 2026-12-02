@@ -26,6 +26,12 @@ tests:
     asserts:
       - failedTemplate: {}
 
+  - it: rejects unknown CDN stages
+    set:
+      cdnStage: prod
+    asserts:
+      - failedTemplate: {}
+
   - it: rejects unsupported snapshot URL schemes
     set:
       snapshot.url: gcs://bucket

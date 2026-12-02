@@ -118,6 +118,7 @@ All configuration is via environment variables with safe defaults.
 | Variable                      | Default            | Description                                                                   |
 |-------------------------------|--------------------|-------------------------------------------------------------------------------|
 | `CDN_BASE_DOMAIN`             | `fm.dynatrace.com` | Bare hostname for the upstream CDN.                                           |
+| `CDN_STAGE`                   | —                  | Upstream stage for CDN and metrics hosts: `dev` or `hard`. Unset for prod.    |
 | `PORT`                        | `8080`             | TCP port the proxy listens on.                                                |
 | `LOG_LEVEL`                   | `INFO`             | Log verbosity: `DEBUG`, `INFO`, `WARN`, `ERROR`.                              |
 | `SHUTDOWN_TIMEOUT`            | `30s`              | Grace period for draining in-flight requests on shutdown.                     |

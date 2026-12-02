@@ -35,12 +35,12 @@ DynatraceProviderOptions options = DynatraceProviderOptions.builder()
 ## Required Egress
 
 The proxy makes outbound HTTPS (443) connections only. The upstream hosts are derived from each SDK key's region
-segment (`<geo>`) and `cdnBaseDomain` (default `fm.dynatrace.com`):
+segment (`<geo>`), `cdnBaseDomain` (default `fm.dynatrace.com`), and the optional `cdnStage` (`dev` or `hard`):
 
 | Destination                  | Host                                                              | Used for                                                    |
 |------------------------------|-------------------------------------------------------------------|-------------------------------------------------------------|
-| Config CDN                   | `cdn.<geo>.<cdnBaseDomain>`                                       | Flag config fetches and background revalidation             |
-| Metrics ingest               | `metrics.<geo>.<cdnBaseDomain>`                                   | `POST /v1/metrics` forwarding                               |
+| Config CDN                   | `cdn.[<cdnStage>.]<geo>.<cdnBaseDomain>`                          | Flag config fetches and background revalidation             |
+| Metrics ingest               | `metrics.[<cdnStage>.]<geo>.<cdnBaseDomain>`                      | `POST /v1/metrics` forwarding                               |
 | Upstream SSE                 | Host of `eventStreamEndpoint` in the config                       | One change-notification stream per SDK key                  |
 | Snapshot storage (optional)  | Provider endpoint for `snapshot.url`, or its `endpoint=` override | Snapshot reads and writes                                   |
 | OTLP collector (optional)    | `otel.endpoint`                                                   | Metrics, traces, and logs export (often in-cluster on 4318) |
@@ -177,7 +177,7 @@ ingress:
 These values go through `tpl`, so a wrapper chart can derive them from its own values or globals instead of setting
 them per environment: `replicaCount`, `image.registry`, `commonLabels`, `deploymentAnnotations`,
 `podAnnotations`, `podLabels`, `serviceAccount.annotations`, `service.annotations`, `ingress.annotations`,
-`cdnBaseDomain`, `otel.*`, `snapshot.url`, `extraEnv`, `extraEnvFrom`, `extraVolumes`, `extraVolumeMounts`,
+`cdnBaseDomain`, `cdnStage`, `otel.*`, `snapshot.url`, `extraEnv`, `extraEnvFrom`, `extraVolumes`, `extraVolumeMounts`,
 `imagePullSecrets`, `priorityClassName`, `nodeSelector`, `tolerations`, `affinity`, `topologySpreadConstraints`, and
 the `networkPolicy` `ingress.from`, `extraIngress`, and `extraEgress` rules.
 
@@ -197,6 +197,7 @@ Plain values render unchanged, and templated values render as strings, so keep n
 |-----|------|---------|-------------|
 | affinity | object | `{}` | Affinity rules. |
 | cdnBaseDomain | string | `nil` | Upstream base domain (`CDN_BASE_DOMAIN`). Unset uses the proxy default, `fm.dynatrace.com`. |
+| cdnStage | string | `nil` | Upstream stage (`CDN_STAGE`): `dev` or `hard` targets `cdn.<cdnStage>.<geo>.<cdnBaseDomain>` and `metrics.<cdnStage>.<geo>.<cdnBaseDomain>`. Unset for production. |
 | commonLabels | object | `{}` | Labels added to every resource the chart renders. |
 | containerPort | int | `8080` | Port the proxy listens on (`PORT`). |
 | deploymentAnnotations | object | `{}` | Deployment annotations. |

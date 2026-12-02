@@ -69,6 +69,7 @@ type coldFetchResult struct {
 // its public prefix is used as a stable identifier.
 type Handler struct {
 	cdnBaseDomain    string
+	cdnStage         string // optional host segment before the geo, e.g. "dev"
 	client           *http.Client
 	cache            *cache.Cache
 	sseManager       *sse.Manager
@@ -98,6 +99,15 @@ func New(cdnBaseDomain string, client *http.Client, c *cache.Cache, sseManager *
 		return nil, fmt.Errorf("proxy: invalid CDN base domain %q: must be a bare hostname (e.g. fm.dynatracelabs.com)", cdnBaseDomain)
 	}
 	return &Handler{cdnBaseDomain: cdnBaseDomain, client: client, cache: c, sseManager: sseManager, snapshotNotifier: snapshotNotifier, refreshFetcher: refreshFetcher, inst: inst, counter: counter, logger: logger, tracer: t, maxResponseBytes: defaultMaxResponseBytes, rewriteSSEURLs: true}, nil
+}
+
+// SetCDNStage sets the optional release stage segment of the config CDN host:
+// cdn.<stage>.<geo>.<cdnBaseDomain> instead of cdn.<geo>.<cdnBaseDomain>.
+// An empty stage (the default) omits the segment. The value is embedded in
+// the upstream hostname and must already be validated (config.FromEnv accepts
+// only "dev" or "hard"). Must be called before the handler serves requests.
+func (h *Handler) SetCDNStage(stage string) {
+	h.cdnStage = stage
 }
 
 // SetEvictor wires a callback invoked after a cache entry is deleted due to a
@@ -604,13 +614,20 @@ func (f *Fetcher) Fetch(ctx context.Context, _ string, fetchURL, etag string) (c
 	}, nil
 }
 
-// buildTarget derives the geo-bound CDN URL for a parsed SDK key.
+// buildTarget derives the geo-bound CDN URL for a parsed SDK key:
+// https://cdn.[<stage>.]<geo>.<cdnBaseDomain>/server/<sdk_key>.json, where the
+// stage segment is present only when SetCDNStage was given a non-empty stage.
 // Returns ("", false) if the key is not a full key (missing private segment).
 func (h *Handler) buildTarget(k sdkkey.Key) (string, bool) {
 	if !k.IsFull() {
 		return "", false
 	}
-	return "https://cdn." + k.Geo() + "." + h.cdnBaseDomain + "/server/" + k.Raw() + ".json", true
+	host := "cdn."
+	if h.cdnStage != "" {
+		host += h.cdnStage + "."
+	}
+	host += k.Geo() + "." + h.cdnBaseDomain
+	return "https://" + host + "/server/" + k.Raw() + ".json", true
 }
 
 // parseLastModified returns the upstream Last-Modified time, or zero when absent or malformed.

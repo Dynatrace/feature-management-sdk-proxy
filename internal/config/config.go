@@ -14,8 +14,13 @@ import (
 
 // Config holds all runtime configuration loaded from environment variables.
 type Config struct {
-	Port            int
-	CDNBaseDomain   string
+	Port          int
+	CDNBaseDomain string
+	// CDNStage is the optional release stage segment of the upstream CDN and
+	// metrics hosts: "dev" or "hard" yields cdn.<stage>.<geo>.<CDNBaseDomain>
+	// and metrics.<stage>.<geo>.<CDNBaseDomain>; empty (the default) omits the
+	// segment. Env: CDN_STAGE.
+	CDNStage        string
 	LogLevel        slog.Level
 	ShutdownTimeout time.Duration
 	// OTLPEnabled is true when OTEL_EXPORTER_OTLP_ENDPOINT is set.
@@ -98,6 +103,7 @@ func (c Config) LogValue() slog.Value {
 	attrs := []slog.Attr{
 		slog.Int("port", c.Port),
 		slog.String("cdn_base_domain", c.CDNBaseDomain),
+		slog.String("cdn_stage", c.CDNStage),
 		slog.Any("log_level", c.LogLevel),
 		slog.Duration("shutdown_timeout", c.ShutdownTimeout),
 		slog.Bool("otlp_enabled", c.OTLPEnabled),
@@ -163,6 +169,17 @@ func FromEnv() (Config, error) {
 		}
 	}
 	cfg.CDNBaseDomain = domain
+
+	// CDN_STAGE is embedded in the upstream hostname, so only known stages are
+	// accepted. Unset means no stage segment (production host layout).
+	if v := os.Getenv("CDN_STAGE"); v != "" {
+		switch stage := strings.ToLower(v); stage {
+		case "dev", "hard":
+			cfg.CDNStage = stage
+		default:
+			return Config{}, fmt.Errorf("invalid CDN_STAGE %q: must be dev or hard, or unset for no stage", v)
+		}
+	}
 
 	if v := os.Getenv("LOG_LEVEL"); v != "" {
 		if err := cfg.LogLevel.UnmarshalText([]byte(v)); err != nil {

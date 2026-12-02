@@ -47,6 +47,9 @@ logLevel: INFO
 shutdownTimeout: 30s
 # -- Upstream base domain (`CDN_BASE_DOMAIN`). Unset uses the proxy default, `fm.dynatrace.com`.
 cdnBaseDomain: null
+# -- Upstream stage (`CDN_STAGE`): `dev` or `hard` targets `cdn.<cdnStage>.<geo>.<cdnBaseDomain>` and
+# `metrics.<cdnStage>.<geo>.<cdnBaseDomain>`. Unset for production.
+cdnStage: null
 
 sse:
   # -- Enable SSE fan-out. `false` sets `SSE_DISABLED=true` (SDKs fall back to polling).

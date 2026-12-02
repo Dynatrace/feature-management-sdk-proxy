@@ -538,18 +538,28 @@ func TestExtractGeo(t *testing.T) {
 }
 
 func TestBuildTarget_ConstructsGeoBoundURL(t *testing.T) {
-	h := &Handler{cdnBaseDomain: "fm.dynatracelabs.com"}
-	k, ok := sdkkey.ParseFull("dt01.server_us_ab3xy9kp2q.03ee0ef7cd4244bfb8b71fea8f783f53_d4f8a9c12a")
+	const key = "dt01.server_us_ab3xy9kp2q.03ee0ef7cd4244bfb8b71fea8f783f53_d4f8a9c12a"
+	cases := []struct {
+		stage string
+		want  string
+	}{
+		{"", "https://cdn.us.fm.dynatracelabs.com/server/" + key + ".json"},
+		{"hard", "https://cdn.hard.us.fm.dynatracelabs.com/server/" + key + ".json"},
+	}
+	k, ok := sdkkey.ParseFull(key)
 	if !ok {
 		t.Fatal("ParseFull failed for valid SDK key")
 	}
-	got, ok := h.buildTarget(k)
-	if !ok {
-		t.Fatal("buildTarget returned ok=false for valid SDK key")
-	}
-	want := "https://cdn.us.fm.dynatracelabs.com/server/dt01.server_us_ab3xy9kp2q.03ee0ef7cd4244bfb8b71fea8f783f53_d4f8a9c12a.json"
-	if got != want {
-		t.Errorf("buildTarget = %q, want %q", got, want)
+	for _, tc := range cases {
+		h := &Handler{cdnBaseDomain: "fm.dynatracelabs.com"}
+		h.SetCDNStage(tc.stage)
+		got, ok := h.buildTarget(k)
+		if !ok {
+			t.Fatalf("stage %q: buildTarget returned ok=false for valid SDK key", tc.stage)
+		}
+		if got != tc.want {
+			t.Errorf("stage %q: buildTarget = %q, want %q", tc.stage, got, tc.want)
+		}
 	}
 }
 

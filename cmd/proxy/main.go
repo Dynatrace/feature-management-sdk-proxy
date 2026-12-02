@@ -283,6 +283,7 @@ func run() error {
 	if err != nil {
 		return fmt.Errorf("proxy: %w", err)
 	}
+	proxyHandler.SetCDNStage(cfg.CDNStage)
 	proxyHandler.SetMaxResponseBytes(cfg.MaxBodyBytes)
 	proxyHandler.SetRewriteSSEURLs(!cfg.SSEDisabled)
 	proxyHandler.SetEvictor(func(keyID string) {
@@ -303,6 +304,7 @@ func run() error {
 	if err != nil {
 		return fmt.Errorf("evalmetrics: %w", err)
 	}
+	evalMetricsHandler.SetCDNStage(cfg.CDNStage)
 	evalMetricsHandler.SetMaxRequestBytes(cfg.MaxBodyBytes)
 
 	// Pass the eventsource.Server and Manager to the handler. When SSE is disabled,

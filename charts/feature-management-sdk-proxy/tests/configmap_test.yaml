@@ -15,6 +15,7 @@ tests:
     set:
       logLevel: DEBUG
       cdnBaseDomain: fm.dynatracelabs.com
+      cdnStage: hard
       sse:
         enabled: false
         fanoutCapPerKey: 0
@@ -30,6 +31,9 @@ tests:
       - equal:
           path: data.CDN_BASE_DOMAIN
           value: fm.dynatracelabs.com
+      - equal:
+          path: data.CDN_STAGE
+          value: hard
       - equal:
           path: data.SSE_DISABLED
           value: "true"
